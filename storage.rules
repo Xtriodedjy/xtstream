@@ -4,12 +4,13 @@ service firebase.storage {
     function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
     match /posters/{fileName} {
       allow read: if true;
-      allow write: if isAdmin() && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/.*');
+      allow write: if isAdmin() && request.resource != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
     }
     match /licensed-videos/{fileName} {
       allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow write: if isAdmin() && request.resource.size < 2 * 1024 * 1024 * 1024;
     }
     match /{allPaths=**} { allow read, write: if false; }
   }

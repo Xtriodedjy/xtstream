@@ -3,26 +3,31 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function hasUserDoc() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function isActive() {
+      return signedIn() && hasUserDoc()
+        && (!('status' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == "active");
+    }
     function isPremium() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      return isActive()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.plan == "premium";
     }
     match /users/{uid} {
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(["email","plan","createdAt"])
-        && request.resource.data.plan == "free";
+        && request.resource.data.keys().hasOnly(["email","plan","status","createdAt"])
+        && request.resource.data.plan == "free"
+        && request.resource.data.status == "active";
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow update, delete: if isAdmin();
     }
-    // Catalogue metadata is public to signed-in members; playback URLs are stored separately.
     match /movies/{movieId} {
-      allow read: if resource.data.published == true && signedIn() || isAdmin();
+      allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();
     }
     match /playback/{movieId} {
       allow read: if isAdmin()
-        || (signedIn()
+        || (isActive()
           && get(/databases/$(database)/documents/movies/$(movieId)).data.published == true
           && (get(/databases/$(database)/documents/movies/$(movieId)).data.access == "free" || isPremium()));
       allow create, update, delete: if isAdmin();
