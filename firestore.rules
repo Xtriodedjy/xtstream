@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function isPremium() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.plan == "premium";
+    }
+    match /users/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["email","plan","createdAt"])
+        && request.resource.data.plan == "free";
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+    // Catalogue metadata is public to signed-in members; playback URLs are stored separately.
+    match /movies/{movieId} {
+      allow read: if resource.data.published == true && signedIn() || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+    match /playback/{movieId} {
+      allow read: if isAdmin()
+        || (signedIn()
+          && get(/databases/$(database)/documents/movies/$(movieId)).data.published == true
+          && (get(/databases/$(database)/documents/movies/$(movieId)).data.access == "free" || isPremium()));
+      allow create, update, delete: if isAdmin();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10"><title>XTRIO MOVIES</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#">XTRIO <span>MOVIES</span></a><nav><a href="#catalog">Movies</a><a href="#account">My account</a><a href="admin.html" id="adminLink" hidden>Admin</a></nav><div class="auth-actions"><span id="whoami"></span><button id="signOut" class="ghost" hidden>Sign out</button></div></header>
+<main>
+<section class="hero"><div><p class="eyebrow">YOUR ENTERTAINMENT HUB</p><h1>Stories worth<br><em>streaming.</em></h1><p>Discover movies and series you are authorised to watch.</p><a class="button" href="#catalog">Explore library</a></div><div class="hero-art"><div class="orb"></div><div class="hero-card">X<span>M</span><small> XTRIO ORIGINALS</small></div></div></section>
+<section id="account" class="auth-panel"><div><p class="eyebrow">MEMBER ACCESS</p><h2>Sign in or create an account</h2><p class="muted">Your account is protected by Firebase Authentication.</p></div><form id="authForm"><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password<input id="password" type="password" minlength="6" autocomplete="current-password" required></label><div class="form-actions"><button type="submit" id="loginBtn">Sign in</button><button type="button" class="ghost" id="registerBtn">Create account</button></div><p id="authMessage" class="message" role="status"></p></form></section>
+<section id="catalog" class="section"><div class="section-heading"><div><p class="eyebrow">THE LIBRARY</p><h2>Explore movies</h2></div><input id="search" class="search" placeholder="Search titles…" aria-label="Search titles"></div><div id="status" class="muted">Connect Firebase to load the library.</div><div id="movies" class="movie-grid"></div></section>
+</main>
+<footer>© <span id="year"></span> XTRIO MOVIES · Watch content only where you have permission.</footer>
+<div id="playerModal" class="modal" hidden><div class="modal-box"><button id="closePlayer" class="close" aria-label="Close">×</button><h2 id="playerTitle">Now playing</h2><video id="video" controls playsinline controlsList="nodownload"></video><p id="playerNote" class="muted"></p></div></div>
+<script type="module" src="user.js"></script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "name": "xtrio-movies-admin-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "grant-admin": "node scripts/grant-admin.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

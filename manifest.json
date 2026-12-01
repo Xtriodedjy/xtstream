@@ -1,0 +1,9 @@
+{
+  "name": "XTRIO MOVIES",
+  "short_name": "XTRIO",
+  "start_url": "user.html",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": []
+}
